@@ -2,43 +2,27 @@
 
 import "./Txtrvl.scss";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { TxtrvlOptions } from "../options";
+import { defaultAnimation, lineTransition, prepareAnimation } from "../tools/prepareAnimation";
 import useIntersectionObserver from "../tools/useIntersectionObserver";
 import useTextLines from "../tools/useTextLines";
 
+export type { TxtrvlAnimation } from "../options";
+
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-interface ManualTriggerConfig {
-  isVisible: boolean;
-}
-interface ScrollTriggerConfig {
-  root?: Element | null;
-  offsetY?: number;
-  disabled?: boolean;
-  resetPolicy?: "no-reset" | "above" | "both";
-  threshold?: number;
-  delay?: number;
-}
-
-export type TxtrvlAnimation = "reveal" | "fade" | "slide-up" | "slide-left" | "blur" | "scale";
-
-export interface TxtrvlProps {
+export interface TxtrvlProps extends TxtrvlOptions {
   text: string;
-  animation?: TxtrvlAnimation;
-  duration?: number;
-  delayPerRow?: number;
   style?: React.CSSProperties;
   className?: string;
-  onChange?: (isVisible: boolean) => void;
-  scrollTrigger?: ScrollTriggerConfig;
-  manualTrigger?: ManualTriggerConfig;
 }
 
 const Txtrvl = ({
   text,
-  animation = "reveal",
+  animation = defaultAnimation,
   manualTrigger,
-  duration = 1000,
-  delayPerRow = 200,
+  duration,
+  delayPerRow,
   className = "",
   style,
   onChange,
@@ -48,19 +32,11 @@ const Txtrvl = ({
   const sourceRef = useRef<HTMLDivElement>(null);
   const lines = useTextLines(sourceRef, text, className, style);
   const [animationReady, setAnimationReady] = useState(false);
-  const observerIsVisible = useIntersectionObserver({ ...scrollTrigger, resetPolicy: scrollTrigger.resetPolicy ?? "above", onChange }, ref);
+  const observerIsVisible = useIntersectionObserver(ref, scrollTrigger, onChange);
 
-  useBrowserLayoutEffect(() => {
-    setAnimationReady(false);
-    let frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(() => setAnimationReady(true));
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [text, animation]);
+  useBrowserLayoutEffect(() => prepareAnimation(setAnimationReady), [text, animation]);
 
-  const isRevealed = animationReady && (scrollTrigger.disabled
-    ? manualTrigger?.isVisible ?? false
-    : observerIsVisible || manualTrigger?.isVisible === true);
+  const isRevealed = animationReady && (observerIsVisible || manualTrigger?.isVisible === true);
 
   return (
     <div ref={ref} className={`trailsWrapper${lines.length ? " isMeasured" : ""}${animationReady ? "" : " isPreparing"} ${className}`} style={style} data-animation={animation}>
@@ -69,10 +45,7 @@ const Txtrvl = ({
         <div className="trailsOverlay" aria-hidden="true">
           {lines.map((line, index) => (
             <div key={index} className={`tailWrapper${isRevealed ? " isOpen" : ""}`} style={{ top: line.top, height: line.height }}>
-              <div className="tail" style={{
-                transitionDelay: `${isRevealed ? Math.max(0, delayPerRow) * index : 0}ms`,
-                transitionDuration: `${Math.max(0, duration)}ms`,
-              }}>
+              <div className="tail" style={lineTransition(index, isRevealed, duration, delayPerRow)}>
                 <div className={`trailsText trailsCopy${line.context ? "" : " trailsIsolated"}`} style={line.context
                   ? { top: -line.top }
                   : { top: line.textTop - line.top, left: line.left }}>

@@ -1,12 +1,17 @@
 {
   "name": "txtrvl",
   "version": "1.1.8",
-  "description": "Txtrvl - A text animation library with a ready-to-use React component",
+  "description": "Responsive line-by-line text animations for vanilla JavaScript and React",
   "repository": "MichalKowalczyk/Txtrvl",
   "license": "MIT",
   "main": "dist/index.cjs",
   "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "vanilla": ["dist/vanilla.d.ts"]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -18,12 +23,23 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./vanilla": {
+      "import": {
+        "types": "./dist/vanilla.d.ts",
+        "default": "./dist/vanilla.esm.js"
+      },
+      "require": {
+        "types": "./dist/vanilla.d.cts",
+        "default": "./dist/vanilla.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
   "keywords": [
     "react",
+    "vanilla-js",
     "parallel animation",
     "text reveal",
     "text animation",
@@ -52,6 +68,10 @@
     "react": ">=16.14.0",
     "react-dom": ">=16.14.0"
   },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "react-dom": { "optional": true }
+  },
   "devDependencies": {
     "@babel/preset-env": "^7.24.6",
     "@babel/preset-react": "^7.24.6",
@@ -69,6 +89,8 @@
     "@types/react-dom": "^18.3.0",
     "babel-core": "^6.26.3",
     "babel-runtime": "^6.26.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "rollup": "^4.18.0",
     "rollup-plugin-sass": "^1.12.22",
     "rollup-plugin-typescript2": "^0.36.0",

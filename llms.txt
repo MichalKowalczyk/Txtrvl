@@ -1,9 +1,17 @@
 # Txtrvl
 
-> A responsive text animation library for React, built around the named Txtrvl component.
+> A responsive line-by-line text animation library for vanilla JavaScript and React.
 
-Install with `npm install txtrvl`. Import with `import { Txtrvl } from "txtrvl"`.
-The `text` prop accepts a string. The optional `animation` prop selects `reveal`,
+Build this checkout with `npm ci` and `npm run build`. For plain HTML, load
+`dist/vanilla.js` as a classic script and call `Txtrvl.create("#title")` after
+the target exists. It includes the styles and requires no React installation.
+With the built package installed, use `import { create } from "txtrvl/vanilla"`.
+The instance supports `update(options)`, `show()`, `hide()`, `replay()` and `destroy()`.
+The default text comes from the element's textContent. Use `update({ text })`
+to change it. Style the element with CSS. Destroy the instance before removal.
+
+For React, import with `import { Txtrvl } from "txtrvl"` and supply a string
+`text` prop. Both variants accept the `animation` option with values `reveal`,
 `fade`, `slide-up`, `slide-left`, `blur`, or `scale`; `reveal` is the default.
 Timing values are in milliseconds: `duration` defaults to 1000 and `delayPerRow`
 to 200. Text follows browser line wrapping and updates with container resizing
@@ -12,17 +20,20 @@ and font loading. Reduced-motion preferences are respected.
 ## Documentation
 
 - [README and API](https://raw.githubusercontent.com/MichalKowalczyk/Txtrvl/master/README.md): Installation, examples, options, Next.js usage, and performance limitations.
-- [Component and public types](https://raw.githubusercontent.com/MichalKowalczyk/Txtrvl/master/src/Txtrvl/Txtrvl.tsx): Source of truth for TxtrvlProps and TxtrvlAnimation.
+- [Shared options](https://raw.githubusercontent.com/MichalKowalczyk/Txtrvl/master/src/options.ts) defines TxtrvlOptions and TxtrvlAnimation.
+- [Vanilla JavaScript](https://raw.githubusercontent.com/MichalKowalczyk/Txtrvl/master/src/vanilla.ts) defines create and TxtrvlInstance.
+- [React component](https://raw.githubusercontent.com/MichalKowalczyk/Txtrvl/master/src/Txtrvl/Txtrvl.tsx) defines TxtrvlProps.
 - [Package metadata](https://raw.githubusercontent.com/MichalKowalczyk/Txtrvl/master/package.json): Version, peer dependencies, and module entry points.
 - [Interactive examples](https://txtrvl.com/): Demo website. Refer to the README and public types for the current API.
 
 ## Usage notes
 
-Automatic scroll triggering is enabled by default. For manual playback alone,
-use `scrollTrigger={{ disabled: true }}` and `manualTrigger={{ isVisible }}`.
+Automatic scroll triggering is enabled by default. For manual playback in vanilla
+JavaScript, pass `scrollTrigger: { disabled: true }` and use `show()` and `hide()`.
+In React use `scrollTrigger={{ disabled: true }}` and `manualTrigger={{ isVisible }}`.
 `offsetY` changes the vertical detection bounds. An optional ancestor DOM element
-can be passed as `scrollTrigger.root`. Next.js entry points include `"use client"`;
-callbacks and interactive state belong in a Client Component.
+can be passed as `scrollTrigger.root`. React entry points include `"use client"`.
+In Next.js, callbacks and interactive state belong in a Client Component.
 
-Do not use a default import, `animationType`, or `speed`: they are not part of
-the public API. Apply text color and typography through `style` or `className`.
+Use named imports, `animation` and `duration`. In React, apply text color and
+typography through `style` or `className`.

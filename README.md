@@ -1,8 +1,8 @@
-# Txtrvl - Text Reveal React Library
+# Txtrvl – Text animation for vanilla JavaScript and React
 
-Txtrvl is a text animation library for React, built around a ready-to-use `Txtrvl` component. It is designed to keep text animations working through text changes, resolution variations, font size adjustments, and line wrapping. The library provides customizable styles, multiple reveal effects, trigger controls, and TypeScript support.
+Txtrvl animates text one visual line at a time. It measures the browser's line breaks and updates them when the text, available width or fonts change.
 
-The component animates text one visual line at a time. Lines are measured from the browser's layout and update when the available width, text, or fonts change.
+Use [plain HTML and JavaScript](#vanilla-javascript), [the vanilla module](#vanilla-module) or [the React component](#react). All three use the same effects, timing, scroll triggers and reduced-motion styles.
 
 [![NPM Version](https://img.shields.io/npm/v/txtrvl?logo=npm&color=e02a1d&link=https%3A%2F%2Fwww.npmjs.com%2Fpackage%2Ftxtrvl)](https://www.npmjs.com/package/txtrvl) ![Static Badge](https://img.shields.io/badge/license-MIT-purple) ![React >= 16.14.0](https://img.shields.io/badge/react-%3E%3D%2016.14.0-61dbfb?logo=react) ![Static Badge](https://img.shields.io/badge/lang-typescript-0b52b0) [![AI-friendly docs](https://img.shields.io/badge/AI--friendly-docs-8b5cf6)](./llms.txt)
 
@@ -22,10 +22,10 @@ The component animates text one visual line at a time. Lines are measured from t
 
 ### Txtrvl outperforms other packages!
 
-Txtrvl gives you six interchangeable animation effects through one shared React component API. Every effect follows the browser's actual text layout, so you can change the animation while keeping support for responsive widths, font changes, and multiline text.
+Every effect follows the browser's actual text layout, so you can change the animation while keeping support for responsive widths, font changes, and multiline text.
 
 - ✅ Six effects: `reveal`, `fade`, `slide-up`, `slide-left`, `blur`, and `scale`
-- ✅ Switch effects with a single `animation` prop
+- ✅ Switch effects with the `animation` option
 - ✅ Supports text content updates without manual line splitting
 - ✅ Adapts to changes in screen size and container width
 - ✅ Adapts to font size changes and web font loading
@@ -35,13 +35,67 @@ Txtrvl gives you six interchangeable animation effects through one shared React 
 - ✅ TypeScript types included
 - ✅ Supports reduced motion and keeps text accessible to assistive technology
 
-## Installation
+## Vanilla JavaScript
+
+Try the six effects in the [live preview](https://txtrvl.com/#live-preview) and see the [Vanilla JS setup](https://txtrvl.com/#vanilla). To build from source, run `npm ci` and `npm run build` in the library directory, then copy **`dist/vanilla.js`** next to your HTML file. The script includes the animation styles and runs without React, a bundler or a server.
+
+```html
+<style>
+  #title { max-width: 16ch; font: bold clamp(2rem, 8vw, 6rem)/1.1 sans-serif; }
+</style>
+
+<h1 id="title">Every line has its own rhythm.</h1>
+<button id="replay" type="button">Replay</button>
+
+<script src="./vanilla.js"></script>
+<script>
+  const title = Txtrvl.create("#title", { animation: "slide-up", duration: 900 });
+  document.querySelector("#replay").addEventListener("click", title.replay);
+</script>
+```
+
+Call `create(target, options?)` after the element exists. Pass an HTML element or a selector for the first matching element. Calling `create` again on the same element updates its existing instance.
+
+Use a plain-text container. Txtrvl reads its `textContent`, including whitespace, unless you supply `text`. Nested markup is flattened during animation. Use `\n` for line breaks and style the element directly with CSS.
+
+### Vanilla module
+
+For a project using npm, install the locally built package with `npm install /path/to/Txtrvl` from your app. The vanilla entry point has no React dependency.
+
+```js
+import { create } from "txtrvl/vanilla";
+
+const title = create("#title", {
+  animation: "blur",
+  scrollTrigger: { disabled: true },
+});
+
+title.show();
+document.querySelector("#replay").addEventListener("click", title.replay);
+```
+
+CommonJS supports `const { create } = require("txtrvl/vanilla")`. For native browser modules served over HTTP, import `create` from `./dist/vanilla.esm.js`. TypeScript users can import `TxtrvlOptions`, `TxtrvlAnimation` and `TxtrvlInstance` from `txtrvl/vanilla`.
+
+### Vanilla controls
+
+| Method | Behavior |
+| --- | --- |
+| `title.update({ text: "New text", animation: "fade" })` | Merges top-level options. Changing the text or effect restarts the animation when visible. |
+| `title.show()` / `title.hide()` | Overrides visibility until the next scroll visibility change or trigger update. Disable scrolling with `scrollTrigger: { disabled: true }` for full manual control. |
+| `title.replay()` | Restarts the current effect if the text is visible. |
+| `title.destroy()` | Cancels pending work, disconnects observers and restores the original child nodes. |
+
+Both variants accept `animation`, `duration` (1000 ms), `delayPerRow` (200 ms), `onChange`, [`scrollTrigger`](#scroll-trigger-behavior) and `manualTrigger`. Use `update({ text })` to change the text while mounted. Call `destroy()` before removing a mounted element.
+
+## React
+
+In an app with React and React DOM 16.14 or newer, install the package with npm.
 
 ```bash
 npm install txtrvl
 ```
 
-## Usage
+### Usage
 
 ```tsx
 import { Txtrvl } from "txtrvl";
@@ -68,7 +122,7 @@ The default animation is `reveal`. Available modes are `reveal`, `fade`, `slide-
 
 ## Next.js and module formats
 
-The published entry points include `"use client"`, so the component can be imported from a Next.js App Router page. Keep callback props and interactive state in a Client Component.
+The React entry points include `"use client"`, so the component can be imported from a Next.js App Router page. Keep callback props and interactive state in a Client Component.
 
 ```tsx
 import { Txtrvl } from "txtrvl";
@@ -153,7 +207,7 @@ Explicit newlines are supported. Long tokens can wrap instead of overflowing a n
 
 Set typography through `style` or `className`, including your web font. When the user requests reduced motion with `prefers-reduced-motion: reduce`, text appears without animated transitions. The text remains available to assistive technology without repeated announcements from the visual line layers.
 
-## Props
+## React props
 
 ![image](https://github.com/MichalKowalczyk/Txtrvl/assets/17525378/50faf7cc-77d8-4acd-8d63-c364ba77d522)
 

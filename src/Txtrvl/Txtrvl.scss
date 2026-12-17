@@ -104,6 +104,13 @@
   }
 }
 
+// Vanilla uses phrasing content so it can also live inside headings and paragraphs.
+span.trailsWrapper,
+.trailsWrapper span.trailsContent,
+.trailsWrapper span.tail {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trailsWrapper.isMeasured .trailsSource {
     opacity: 1;
